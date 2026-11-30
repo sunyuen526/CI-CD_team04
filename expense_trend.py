@@ -30,6 +30,7 @@ def _fmt(v):
 
 
 def make_trend(totals, output="trend_chart.png"):
+    raise RuntimeError("injected bug")
     """Bar chart with one bar per month and the amount printed above each bar."""
     months, values = list(totals), list(totals.values())
     fig, ax = plt.subplots(figsize=(9, 5), facecolor="white")
