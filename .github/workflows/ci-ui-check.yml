@@ -30,38 +30,36 @@ jobs:
           pip install -r requirements.txt playwright
           playwright install chromium
 
-      - name: 4. 背景啟動 expense_app.py 並用瀏覽器驗證畫面與截圖
+      - name: 4. 準備測試資料、啟動 expense_app.py 並執行瀏覽器 UI 檢查
         env:
           MPLBACKEND: Agg
         run: |
-          python expense_app.py &
+          # expenses.csv 被 .gitignore 排除，不放資料的話頁面不會有任何圖表可檢查
+          cp sample_expenses.csv expenses.csv
+
+          python expense_app.py > server.log 2>&1 &
           SERVER_PID=$!
-          sleep 3
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
 
-          python -c "
-          from playwright.sync_api import sync_playwright
+          # 等伺服器真的起來（最多 30 秒），取代固定的 sleep 3
+          for i in $(seq 1 30); do
+            curl -s -o /dev/null http://127.0.0.1:8000/ && break
+            if ! kill -0 $SERVER_PID 2>/dev/null; then
+              echo "::error::expense_app.py 啟動失敗"; exit 1
+            fi
+            sleep 1
+          done
 
-          with sync_playwright() as p:
-              browser = p.chromium.launch()
-              page = browser.new_page(viewport={'width': 1280, 'height': 900})
-              response = page.goto('http://127.0.0.1:8000', wait_until='networkidle')
-              assert response.status == 200, f'網頁載入失敗，狀態碼: {response.status}'
-              
-              images = page.locator('img').all()
-              for idx, img in enumerate(images):
-                  width = img.evaluate('el => el.naturalWidth')
-                  assert width > 0, f'第 {idx+1} 張圖表破圖或無法顯示！'
-              
-              page.screenshot(path='web_ui_preview.png', full_page=True)
-              browser.close()
-              print('網頁開啟正常，所有圖表渲染無誤！')
-          "
+          python tests/ui_check.py
 
-          kill $SERVER_PID
+      - name: 4b. 失敗時印出伺服器 log
+        if: failure()
+        run: cat server.log || true
 
       - name: 5. 上傳網頁截圖供組員下載確認版面
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: web-ui-screenshot
-          path: web_ui_preview.png
+          path: ui_*.png
+          if-no-files-found: warn
