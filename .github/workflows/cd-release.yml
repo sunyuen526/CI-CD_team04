@@ -1,7 +1,11 @@
 name: CD - Auto Release Package
 
+# 等「CI - Web UI & Chart Render Check」在 main 上跑完且成功才發布
+# （單元測試由 main 的 ruleset 在 PR 合併前把關）
 on:
-  push:
+  workflow_run:
+    workflows: [ "CI - Web UI & Chart Render Check" ]
+    types: [ completed ]
     branches: [ main ]
 
 permissions:
@@ -11,10 +15,14 @@ jobs:
   build-and-release:
     name: CD - Package & Publish Release
     runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
 
     steps:
       - name: 1. 取得最新 main 分支程式碼
         uses: actions/checkout@v4
+        with:
+          # 打包的是「通過 CI 的那個 commit」，而不是觸發當下最新的 main
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: 2. 打包記帳系統正式版壓縮檔
         run: |
