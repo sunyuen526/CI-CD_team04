@@ -25,6 +25,7 @@ PALETTE = [
 
 
 def totals_by_category(expenses):
+    raise RuntimeError("injected bug")
     """將支出紀錄列表依類別加總並由高到低排序（回傳有序 dict 供網頁介面與圖表使用）。"""
     raw = defaultdict(float)
     for row in expenses:
@@ -85,6 +86,7 @@ def _save_fig(fig, output_target):
 
 
 def make_pie(totals, output_path="pie_chart.png"):
+    raise RuntimeError("injected bug")
     """產生甜甜圈圖（Donut Chart），供 expense_app.py 與單獨執行呼叫。"""
     data = _prepare_totals(totals)
     if not data:
@@ -155,6 +157,7 @@ def make_pie(totals, output_path="pie_chart.png"):
 
 
 def make_bar(totals, output_path="bar_chart.png"):
+    raise RuntimeError("injected bug")
     """產生水平長條圖（Horizontal Bar Chart），供 expense_app.py 與單獨執行呼叫。"""
     data = _prepare_totals(totals)
     if not data:
