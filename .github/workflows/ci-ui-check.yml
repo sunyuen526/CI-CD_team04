@@ -9,8 +9,14 @@ on:
 permissions:
   contents: read
 
+# 同一個 PR 有新的 push 時，取消還在跑的舊檢查
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ui-visual-check:
+    # 名稱不可更改：main 的 ruleset 要求的檢查名稱就是這個
     name: UI - App Launch & Screenshot Check
     runs-on: ubuntu-latest
 
