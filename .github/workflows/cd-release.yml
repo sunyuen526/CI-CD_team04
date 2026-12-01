@@ -1,7 +1,10 @@
 name: CD - Auto Release Package
 
+# UI 檢查在 main 上成功後觸發，再確認 CI 單元測試也通過才發布
 on:
-  push:
+  workflow_run:
+    workflows: [ "CI - Web UI & Chart Render Check" ]
+    types: [ completed ]
     branches: [ main ]
 
 permissions:
@@ -12,15 +15,16 @@ jobs:
   build-and-release:
     name: CD - Package & Publish Release
     runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
 
     steps:
-      # CI、UI、CD 三條會在合併後同時開始跑，所以 CD 先等兩個必要檢查都通過才發布，
+      # CD 由 UI 檢查成功觸發，但 CI 單元測試可能還在跑，所以先確認兩個必要檢查都通過才發布，
       # 讓 Release 說明寫的「已通過檢查」是真的被保證的
       - name: 1. 等待 CI 單元測試與 UI 檢查都通過
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           REQUIRED=("CI - Lint & Automated Tests" "UI - App Launch & Screenshot Check")
           # 每 20 秒查一次，最多等 15 分鐘
@@ -49,6 +53,9 @@ jobs:
 
       - name: 2. 取得最新 main 分支程式碼
         uses: actions/checkout@v4
+        with:
+          # 打包的是「通過 CI 的那個 commit」，而不是觸發當下最新的 main
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: 3. 打包記帳系統正式版壓縮檔
         run: |
@@ -63,6 +70,6 @@ jobs:
           name: Release v1.0.${{ github.run_number }}
           body: |
             此版本的 commit 已通過 CI 單元測試（`CI - Lint & Automated Tests`）與 UI 網頁渲染檢查（`UI - App Launch & Screenshot Check`），由 CD Pipeline 自動打包發布。
-            觸發 commit：${{ github.sha }}
+            觸發 commit：${{ github.event.workflow_run.head_sha }}
           generate_release_notes: true
           files: expense-tracker-release.zip
