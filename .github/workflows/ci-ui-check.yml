@@ -41,7 +41,8 @@ jobs:
           MPLBACKEND: Agg
         run: |
           # expenses.csv 被 .gitignore 排除，不放資料的話頁面不會有任何圖表可檢查
-          cp sample_expenses.csv expenses.csv
+          # 用含中文分類的專用測資，圖表裡才會真的出現中文字，字型問題才測得到
+          cp tests/fixtures/ui_expenses.csv expenses.csv
 
           python expense_app.py > server.log 2>&1 &
           SERVER_PID=$!
@@ -57,6 +58,13 @@ jobs:
           done
 
           python tests/ui_check.py
+
+          # 圖片能載入不代表字正確：matplotlib 缺字時會畫成豆腐方塊，
+          # 同時在 stderr 印出 "Glyph NNNN (...) missing from font(s) ..."
+          if grep -E "Glyph [0-9]+ .*missing from" server.log; then
+            echo "::error::圖表出現豆腐字（字型缺字），請檢查中文字型設定"
+            exit 1
+          fi
 
       - name: 4b. 失敗時印出伺服器 log
         if: failure()
