@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  必須在 matplotlib.use("Agg") 之後匯入
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["Microsoft JhengHei", "Microsoft YaHei", "PingFang TC", "Heiti TC",
-                                   "Noto Sans CJK TC", "Noto Sans TC", "SimHei", "DejaVu Sans"]
+                                   "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 from matplotlib.lines import Line2D  # noqa: E402
 
