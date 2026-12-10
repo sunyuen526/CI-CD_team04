@@ -62,10 +62,17 @@ jobs:
         if: failure()
         run: cat server.log || true
 
-      - name: 5. 上傳網頁截圖供組員下載確認版面
+      - name: 4c. 圖表截圖比對（檢查字型與圖表內容）
+        env:
+          MPLBACKEND: Agg
+        run: python tests/chart_snapshot.py
+
+      - name: 5. 上傳網頁截圖與比對結果供組員下載確認
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: web-ui-screenshot
-          path: ui_*.png
+          path: |
+            ui_*.png
+            snapshot_*.png
           if-no-files-found: warn
