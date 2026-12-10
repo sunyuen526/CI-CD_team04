@@ -7,13 +7,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  必須在 matplotlib.use("Agg") 之後匯入
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["Microsoft JhengHei", "Microsoft YaHei", "PingFang TC", "Heiti TC",
-                                   "SimHei", "DejaVu Sans"]  # [實驗 A] 故意拿掉 Noto，不要 merge
+                                   "Noto Sans CJK TC", "Noto Sans TC", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 from matplotlib.lines import Line2D  # noqa: E402
 
 # 統一配色（對應範例圖表：藍、橘、綠、黃、粉紅，並擴充至 8 色）
 PALETTE = [
-    "#2374D8",  # Blue (Shopping)
+    "#D82323",  # [實驗 B] 故意把藍色換成紅色，不要 merge
     "#EA662D",  # Orange (Food)
     "#18AC6E",  # Green (Education)
     "#E7A100",  # Yellow/Gold (Entertainment)
