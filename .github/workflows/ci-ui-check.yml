@@ -58,7 +58,7 @@ jobs:
 
           python tests/ui_check.py
 
-            - name: 4b. 失敗時印出伺服器 log
+      - name: 4b. 失敗時印出伺服器 log
         if: failure()
         run: cat server.log || true
 
