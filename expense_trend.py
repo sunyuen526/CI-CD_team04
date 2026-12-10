@@ -11,7 +11,7 @@ from expense_input import DATA_FILE, load_expenses  # noqa: E402
 
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["Microsoft JhengHei", "Microsoft YaHei", "PingFang TC", "Heiti TC",
-                                   "Noto Sans CJK TC", "Noto Sans TC", "SimHei", "DejaVu Sans"]
+                                   "SimHei", "DejaVu Sans"]  # [實驗 A] 故意拿掉 Noto，不要 merge
 plt.rcParams["axes.unicode_minus"] = False
 
 BLUE, INK, INK_2, GRID = "#2a78d6", "#0b0b0b", "#52514e", "#e4e3dd"
