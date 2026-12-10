@@ -71,6 +71,8 @@ jobs:
         run: cat server.log || true
 
       - name: 4c. 圖表截圖比對（檢查字型與圖表內容）
+        # 步驟 4 失敗（例如豆腐字）時也要比對，兩道檢查各自回報，並產生差異圖
+        if: success() || failure()
         env:
           MPLBACKEND: Agg
         run: python tests/chart_snapshot.py
