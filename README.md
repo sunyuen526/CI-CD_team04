@@ -66,6 +66,28 @@ python expense_chart.py sample_expenses.csv    # 使用內建範例資料測試�
 * **圖表中的中文字顯示為方框（亂碼）：** 請確認已透過 `git pull` 更新至最新版本，Windows 環境下程式會自動套用微軟正黑體（Microsoft JhengHei）。
 * **網頁無法連線（`ERR_CONNECTION_REFUSED`）：** 請先在終端機執行 `python expense_app.py` 啟動伺服器，並在使用期間保持終端機視窗開啟。
 
+## 圖表截圖比對（視覺回歸測試）
+
+UI 檢查（`ci-ui-check.yml` 的 4c 步驟）會執行 `tests/chart_snapshot.py`：用固定的中文資料畫出圓餅圖、長條圖與趨勢圖，和 `tests/baseline/` 裡的標準答案圖逐像素比對，差異超過 0.1% 就判定失敗。
+這可以抓到「圖表有畫出來，但中文字型變成方框、顏色或版面跑掉」的問題，這類錯誤只檢查圖片是否載入是抓不到的。
+
+### 比對失敗時怎麼處理
+
+1. 到 Actions 頁面下載該次執行的 Artifact `web-ui-screenshot`，打開：
+   * `snapshot_actual_*.png`：這次畫出來的圖
+   * `snapshot_diff_*.png`：和標準答案不同的地方（白色區域）
+2. 判斷是哪一種情況：
+   * **不小心改壞了**（例如中文字型變成方框）：修正程式後重新 push。
+   * **刻意修改了圖表**（例如換顏色、改標題）：依下方步驟更新標準答案圖。
+
+### 如何更新標準答案圖
+
+1. 從失敗那次的 Artifact 下載 `snapshot_actual_pie.png`、`snapshot_actual_bar.png`、`snapshot_actual_trend.png`。
+2. 確認畫面正確、中文正常顯示後，分別改名為 `pie.png`、`bar.png`、`trend.png`，放進 `tests/baseline/` 取代舊檔。
+3. commit 並 push，UI 檢查會重新比對並通過。
+
+> 注意：標準答案圖必須使用 GitHub 雲端（Ubuntu）產生的圖片。Windows 與 Ubuntu 的字型不同，在本機畫出的圖像素一定對不上，比對會永遠失敗。
+
 ## Git 協作開發流程
 
 本專案採用獨立功能分支（Feature Branch）開發，並透過 Pull Request 進行程式碼審查（Code Review）後合併至 `main` 分支（包含 `feature-input`、`feature-piechart`、`fix-chinese-font`、`feature-delete`、`feature-month-filter`、`feature-trend`、`feature-filters-export`）。
